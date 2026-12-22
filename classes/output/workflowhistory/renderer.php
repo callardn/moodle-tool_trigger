@@ -214,10 +214,10 @@ class renderer extends \plugin_renderer_base {
         $btn .= \html_writer::start_div('btn-group');
         $btn .= $stepdetailslbtn;
         $btn .= \html_writer::start_tag('button', ['class' => 'btn btn-primary dropdown-toggle dropdown-toggle-split',
-            'data-toggle' => 'dropdown', 'aria-haspopup' => 'true', 'aria-expanded' => 'false']);
-        $btn .= \html_writer::span('toggle-dropdown', 'sr-only');
+            'data-toggle' => 'dropdown', 'data-bs-toggle' => 'dropdown', 'aria-haspopup' => 'true', 'aria-expanded' => 'false']);
+        $btn .= \html_writer::span('toggle-dropdown', 'sr-only visually-hidden');
         $btn .= \html_writer::end_tag('button');
-        $btn .= \html_writer::start_div('dropdown-menu dropdown-menu-right');
+        $btn .= \html_writer::start_div('dropdown-menu dropdown-menu-right dropdown-menu-end');
         $btn .= \html_writer::tag(
             'h6',
             get_string('actionscurrent', 'tool_trigger'),
@@ -311,10 +311,10 @@ class renderer extends \plugin_renderer_base {
         $btn .= \html_writer::start_div('btn-group');
         $btn .= $viewbtn;
         $btn .= \html_writer::start_tag('button', ['class' => 'btn btn-primary dropdown-toggle dropdown-toggle-split',
-            'data-toggle' => 'dropdown', 'aria-haspopup' => 'true', 'aria-expanded' => 'false']);
-        $btn .= \html_writer::span('toggle-dropdown', 'sr-only');
+            'data-toggle' => 'dropdown', 'data-bs-toggle' => 'dropdown', 'aria-haspopup' => 'true', 'aria-expanded' => 'false']);
+        $btn .= \html_writer::span('toggle-dropdown', 'sr-only visually-hidden');
         $btn .= \html_writer::end_tag('button');
-        $btn .= \html_writer::start_div('dropdown-menu dropdown-menu-right');
+        $btn .= \html_writer::start_div('dropdown-menu dropdown-menu-right dropdown-menu-end');
         $btn .= \html_writer::tag(
             'h6',
             get_string('actionscurrent', 'tool_trigger'),

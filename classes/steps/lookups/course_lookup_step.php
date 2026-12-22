@@ -129,8 +129,26 @@ class course_lookup_step extends base_lookup_step {
         $coursedata->contextid = $context->id;
 
         foreach ($coursedata as $key => $value) {
+            // Knowfully: format course dates as m/d/Y.
+            if (in_array($key, ['startdate', 'enddate', 'timecreated', 'timemodified'])) {
+                $value = date('m/d/Y', $value);
+            }
             $stepresults[$this->outputprefix . $key] = $value;
         }
+
+        // Knowfully: add today's date (not prefixed).
+        $stepresults['todaysdate'] = date('m/d/Y');
+
+        // Knowfully: pull in course custom fields (customfield API), keyed by field shortname.
+        $handler = \core_customfield\handler::get_handler('core_course', 'course');
+        foreach ($handler->get_instance_data($courseid) as $data) {
+            if (empty($data->get_value())) {
+                continue;
+            }
+            $key = $data->get_field()->get('shortname');
+            $stepresults[$this->outputprefix . $key] = $data->get_value();
+        }
+
         return [true, $stepresults];
     }
 
@@ -184,6 +202,12 @@ class course_lookup_step extends base_lookup_step {
      * @return array $stepfields The fields this step provides.
      */
     public static function get_fields() {
-        return self::$stepfields;
+        // Knowfully: list course custom field shortnames as available fields.
+        $handler = \core_customfield\handler::get_handler('core_course', 'course');
+        $customfields = [];
+        foreach ($handler->get_fields() as $field) {
+            $customfields[] = $field->get('shortname');
+        }
+        return array_merge(self::$stepfields, $customfields);
     }
 }

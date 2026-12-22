@@ -146,20 +146,16 @@ class http_post_action_step extends base_action_step {
         $headers = $this->render_datafields($this->headers);
         $headers = explode("\n", str_replace("\r\n", "\n", $headers));
         $headers = \GuzzleHttp\Utils::headersFromLines($headers);
-        // ... urlencode the values of any substitutions being placed into the URL
-        // or the POST params.
-        $urlencodecallback = function ($v) {
-            return empty($v) ? $v : urlencode($v);
-        };
-
-        $url = $this->render_datafields($this->url, null, null, $urlencodecallback);
+        // Knowfully: URL-encoding of substituted values is intentionally disabled.
+        // Vendor wraps URL and POST-param substitutions in urlencode(); this build passes them through raw.
+        $url = $this->render_datafields($this->url, null, null, null);
 
         // TODO: This may need some tweaking. If this is going to just be a normal POST
         // request, then the user has to provide us with something like
         // "val1={tag1}&val2={tag2}&val3=something", which is not great to type.
         if ($this->jsonencode == 0) {
             // Optionally JSON encode parameters.
-            $params = $this->render_datafields($this->params, null, null, $urlencodecallback);
+            $params = $this->render_datafields($this->params, null, null, null);
         } else {
             $formparams = $this->render_datafields($this->params, null, null, null);
             parse_str($formparams, $output);

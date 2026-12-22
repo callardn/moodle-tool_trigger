@@ -169,6 +169,12 @@ class user_lookup_step extends base_lookup_step {
 
         foreach ($userdata as $key => $value) {
             if (is_scalar($value)) {
+                // Knowfully: format timestamps as m/d/Y and decode HTML-encoded email addresses.
+                if (in_array($key, ['firstaccess', 'lastaccess', 'lastlogin', 'currentlogin', 'timecreated', 'timemodified'])) {
+                    $value = date('m/d/Y', $value);
+                } else if ($key == 'email') {
+                    $value = str_replace(['&#x40;', '&#64;'], '@', $value);
+                }
                 $stepresults[$this->outputprefix . $key] = $value;
             }
         }
@@ -180,6 +186,12 @@ class user_lookup_step extends base_lookup_step {
         profile_load_custom_fields($userdata);
         if (!empty($userdata->profile)) {
             foreach ($userdata->profile as $shortname => $value) {
+                // Knowfully: format EMS license/certification expiry dates as m/d/Y and decode emails.
+                if (in_array($shortname, ['user_sta_lic_exp', 'user_nr_cert_exp', 'nr_cert_exp', 'sta_lic_exp'])) {
+                    $value = date('m/d/Y', $value);
+                } else if ($shortname == 'email') {
+                    $value = str_replace(['&#x40;', '&#64;'], '@', $value);
+                }
                 $stepresults[$this->outputprefix . $shortname] = $value;
             }
         }

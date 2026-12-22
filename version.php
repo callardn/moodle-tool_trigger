@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tool_trigger';
 $plugin->version   = 2026120800;
-$plugin->release   = 2026120800; // Match release exactly to version.
+$plugin->release   = '2026120800+knowfully.2'; // Knowfully fork of vendor release 2026120800.
 $plugin->requires  = 2024042200;
 $plugin->supported = [404, 503];
 $plugin->maturity  = MATURITY_STABLE;

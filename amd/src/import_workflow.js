@@ -24,9 +24,13 @@
  */
 
 define(
-  ['jquery', 'core/str', 'core/modal_factory', 'core/modal_events','core/templates', 'core/ajax', 'core/fragment',
+  ['jquery', 'core/str', 'core/modal_save_cancel', 'core/modal_events','core/templates', 'core/ajax', 'core/fragment',
       'core/notification'],
-        function ($, Str, ModalFactory, ModalEvents, Templates, ajax, Fragment, Notification) {
+        function ($, Str, ModalSaveCancelModule, ModalEvents, Templates, ajax, Fragment, Notification) {
+
+            // Knowfully: core/modal_factory was removed in Moodle 5.2. Use core/modal_save_cancel
+            // (available since Moodle 4.3). Handle both the class and an ES module wrapper.
+            var ModalSaveCancel = ModalSaveCancelModule.default || ModalSaveCancelModule;
 
             /**
              * Module level variables.
@@ -35,7 +39,8 @@ define(
             var contextid;
             var modalObj;
             var spinner = '<p class="text-center">'
-                + '<i class="fa fa-spinner fa-pulse fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+                + '<i class="fa fa-spinner fa-pulse fa-2x fa-fw"></i>'
+                + '<span class="sr-only visually-hidden">Loading...</span>'
                 + '</p>';
 
             /**
@@ -109,20 +114,28 @@ define(
 
                 // Get the Title String.
                 Str.get_string('importmodaltitle', 'tool_trigger').then(function(title) {
-                    // Create the Modal.
-                    ModalFactory.create({
-                        type: ModalFactory.types.SAVE_CANCEL,
+                    // Create the Modal. It is reused, so it must not be removed from the DOM on close.
+                    return ModalSaveCancel.create({
                         title: title,
                         body: spinner,
-                        large: true
-                    }, $('[name=importbtn]'))
-                    .done(function(modal) {
-                        modalObj = modal;
-                        modalObj.getRoot().on(ModalEvents.save, processModalForm);
-                        modalObj.getRoot().on(ModalEvents.hidden, updateModalBody);
-                        updateModalBody();
+                        large: true,
+                        removeOnClose: false
                     });
-                });
+                }).then(function(modal) {
+                    modalObj = modal;
+                    modalObj.getRoot().on(ModalEvents.save, processModalForm);
+                    modalObj.getRoot().on(ModalEvents.hidden, updateModalBody);
+                    updateModalBody();
+
+                    // Open the modal from the "Import workflow" button (replaces the removed
+                    // modal_factory triggerElement feature).
+                    $('[name=importbtn]').on('click', function(e) {
+                        e.preventDefault();
+                        modalObj.setReturnElement(e.currentTarget);
+                        modalObj.show();
+                    });
+                    return modal;
+                }).catch(Notification.exception);
 
             };
 
